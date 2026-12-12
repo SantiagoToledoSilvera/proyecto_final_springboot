@@ -1,4 +1,14 @@
-package org.code.response;
+package org.code.dto.response;
 
-public class ProductoResponseDto {
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
+
+public record ProductoResponseDto(
+        Long id,
+        String nombre,
+        String categoria,
+        BigDecimal precio,
+        @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+        Integer stock
+) {
 }

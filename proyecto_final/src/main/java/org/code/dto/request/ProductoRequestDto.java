@@ -19,9 +19,9 @@ public record ProductoRequestDto(
         String categoria,
 
         @Schema(description = "Precio del producto (maximo 5 digitos)", example = "75000")
-        @NotNull(message = "El precio de compra no puede ser nulo")
-        @Digits(integer = 5, fraction = 0, message = "No se acepta precio de venta de mas de 5 digitos")
-        @Positive(message = "El precio de venta debe ser positivo")
+        @NotNull(message = "El precio no puede ser nulo")
+        @Digits(integer = 10, fraction = 2, message = "No se acepta precio de mas de 5 digitos")
+        @Positive(message = "El precio debe ser positivo")
         BigDecimal precio
 )
 {}
