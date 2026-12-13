@@ -23,7 +23,7 @@ public class Producto {
     @Column(nullable = false, length = 50)
     private String categoria;
     @Column(nullable = false)
-    private Integer stock;
+    private Integer stock = 0;
     @Column(nullable = false, name = "precio", precision = 12, scale = 2)
     private BigDecimal precio;
 }

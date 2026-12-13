@@ -19,7 +19,7 @@ public class Usuario {
 
     @Column(nullable = false, unique = true, length = 50)
     private String username;
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     private String password;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

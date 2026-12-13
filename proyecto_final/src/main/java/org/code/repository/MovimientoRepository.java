@@ -1,4 +1,4 @@
-package org.code.Repository;
+package org.code.repository;
 
 import org.code.model.Movimiento;
 import org.springframework.data.jpa.repository.JpaRepository;

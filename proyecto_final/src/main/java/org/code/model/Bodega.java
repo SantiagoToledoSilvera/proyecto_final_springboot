@@ -22,6 +22,6 @@ public class Bodega {
     private String ubicacion;
     @Column(nullable = false, name = "capacidad")
     private Integer capacidad;
-    @Column(nullable = false, name = "encargado")
+    @Column(nullable = false, name = "encargado", length = 100)
     private String encargado;
 }
