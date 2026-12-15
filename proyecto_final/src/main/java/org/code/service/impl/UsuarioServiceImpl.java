@@ -14,6 +14,8 @@ import org.code.repository.UsuarioRepository;
 import org.code.service.UsuarioService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.code.dto.request.CrearUsuarioRequestDto;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 
@@ -24,6 +26,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper mapper;
+    private final PasswordEncoder passwordEncoder;
     @Override
     public UsuarioResponseDto cambiarRol(Long id, Rol rol) {
         Usuario usuario = usuarioRepository.findById(id)
@@ -44,6 +47,18 @@ public class UsuarioServiceImpl implements UsuarioService {
         return usuarioRepository.findAll().stream()
                 .map(mapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public UsuarioResponseDto crear(CrearUsuarioRequestDto dto) {
+        if (usuarioRepository.existsByUsername(dto.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El usuario ya existe");
+        }
+        Usuario usuario = new Usuario();
+        usuario.setUsername(dto.username());
+        usuario.setPassword(passwordEncoder.encode(dto.password()));
+        usuario.setRol(dto.rol());
+        return mapper.toResponse(usuarioRepository.save(usuario));
     }
 
 }
