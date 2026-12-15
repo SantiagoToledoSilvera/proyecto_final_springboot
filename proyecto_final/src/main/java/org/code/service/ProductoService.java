@@ -11,4 +11,5 @@ public interface ProductoService {
     ProductoResponseDto obtenerPorId(Long id);
     ProductoResponseDto actualizar(Long id, ProductoRequestDto dto);
     void eliminar(Long id);
+    List<ProductoResponseDto> listarStockBajo(int limite);
 }

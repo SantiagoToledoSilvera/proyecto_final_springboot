@@ -1,11 +1,13 @@
 package org.code.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.code.audit.Auditable;
 import org.code.dto.request.BodegaRequestDto;
 import org.code.dto.response.BodegaResponseDto;
 import jakarta.persistence.EntityNotFoundException;
 import org.code.mapper.BodegaMapper;
 import org.code.model.Bodega;
+import org.code.model.enums.TipoOperacion;
 import org.code.repository.BodegaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,6 +29,7 @@ public class BodegaServiceImpl implements BodegaService {
     private final MovimientoRepository movimientoRepository;
     private final BodegaMapper mapper;
 
+    @Auditable(entidad = Bodega.class, operacion = TipoOperacion.INSERT)
     @Override
     public BodegaResponseDto crear(BodegaRequestDto dto) {
         Bodega bodega = mapper.toEntity(dto);
@@ -47,6 +50,7 @@ public class BodegaServiceImpl implements BodegaService {
         return mapper.toResponse(buscar(id));
     }
 
+    @Auditable(entidad = Bodega.class, operacion = TipoOperacion.UPDATE)
     @Override
     public BodegaResponseDto actualizar(Long id, BodegaRequestDto dto) {
         Bodega bodega = buscar(id);
@@ -54,6 +58,7 @@ public class BodegaServiceImpl implements BodegaService {
         return mapper.toResponse(bodegaRepository.save(bodega));
     }
 
+    @Auditable(entidad = Bodega.class, operacion = TipoOperacion.DELETE)
     @Override
     public void eliminar(Long id) {
         Bodega bodega = buscar(id);

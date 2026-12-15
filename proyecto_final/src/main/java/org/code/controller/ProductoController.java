@@ -42,6 +42,19 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.listar());
     }
 
+    @GetMapping("/stock-bajo")
+    @Operation(summary = "Productos con stock bajo",
+            description = "Devuelve los productos con stock menor al límite (por defecto 10), del más bajo al más alto")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista de productos con stock bajo"),
+            @ApiResponse(responseCode = "400", description = "Límite inválido")
+    })
+    public ResponseEntity<List<ProductoResponseDto>> stockBajo(
+            @Parameter(description = "Se listan los productos con stock menor a este valor")
+            @RequestParam(defaultValue = "10") int limite) {
+        return ResponseEntity.ok(productoService.listarStockBajo(limite));
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Obtener un producto por id")
     @ApiResponses({

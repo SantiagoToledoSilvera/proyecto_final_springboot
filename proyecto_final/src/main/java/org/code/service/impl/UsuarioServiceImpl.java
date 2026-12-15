@@ -2,10 +2,12 @@ package org.code.service.impl;
 
 
 import jakarta.persistence.EntityNotFoundException;
+import org.code.audit.Auditable;
 import org.code.dto.response.UsuarioResponseDto;
 import org.code.mapper.UsuarioMapper;
 import org.code.model.Usuario;
 import org.code.model.enums.Rol;
+import org.code.model.enums.TipoOperacion;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper mapper;
     private final PasswordEncoder passwordEncoder;
+    @Auditable(entidad = Usuario.class, operacion = TipoOperacion.UPDATE)
     @Override
     public UsuarioResponseDto cambiarRol(Long id, Rol rol) {
         Usuario usuario = usuarioRepository.findById(id)
@@ -49,6 +52,7 @@ public class UsuarioServiceImpl implements UsuarioService {
                 .toList();
     }
 
+    @Auditable(entidad = Usuario.class, operacion = TipoOperacion.INSERT)
     @Override
     public UsuarioResponseDto crear(CrearUsuarioRequestDto dto) {
         if (usuarioRepository.existsByUsername(dto.username())) {

@@ -2,6 +2,7 @@ package org.code.service.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.code.audit.Auditable;
 import org.code.dto.request.ItemMovimientoRequestDto;
 import org.code.dto.request.MovimientoRequestDto;
 import org.code.dto.response.MovimientoResponseDto;
@@ -12,6 +13,7 @@ import org.code.model.InventarioBodega;
 import org.code.model.Movimiento;
 import org.code.model.Producto;
 import org.code.model.Usuario;
+import org.code.model.enums.TipoOperacion;
 import org.code.repository.BodegaRepository;
 import org.code.repository.DetalleMovimientoRepository;
 import org.code.repository.InventarioBodegaRepository;
@@ -25,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -47,6 +50,7 @@ public class MovimientoServiceImpl implements MovimientoService {
     private final UsuarioRepository usuarioRepository;
     private final MovimientoMapper mapper;
 
+    @Auditable(entidad = Movimiento.class, operacion = TipoOperacion.INSERT)
     @Override
     public MovimientoResponseDto registrar(MovimientoRequestDto dto) {
         validarBodegasSegunTipo(dto);
@@ -112,7 +116,20 @@ public class MovimientoServiceImpl implements MovimientoService {
     @Override
     @Transactional(readOnly = true)
     public List<MovimientoResponseDto> listar() {
-        List<Movimiento> movimientos = movimientoRepository.findAllByOrderByFechaDesc();
+        return armarRespuestas(movimientoRepository.findAllByOrderByFechaDesc());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MovimientoResponseDto> listarPorRango(LocalDate desde, LocalDate hasta) {
+        if (desde.isAfter(hasta)) {
+            throw badRequest("La fecha 'desde' no puede ser posterior a 'hasta'");
+        }
+        return armarRespuestas(movimientoRepository.findByFechaBetweenOrderByFechaDesc(
+                desde.atStartOfDay(), hasta.atTime(23, 59, 59)));
+    }
+
+    private List<MovimientoResponseDto> armarRespuestas(List<Movimiento> movimientos) {
         if (movimientos.isEmpty()) {
             return List.of();
         }

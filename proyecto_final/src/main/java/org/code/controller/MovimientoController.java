@@ -10,10 +10,12 @@ import lombok.RequiredArgsConstructor;
 import org.code.dto.request.MovimientoRequestDto;
 import org.code.dto.response.MovimientoResponseDto;
 import org.code.service.MovimientoService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -47,6 +49,21 @@ public class MovimientoController {
     })
     public ResponseEntity<List<MovimientoResponseDto>> listar() {
         return ResponseEntity.ok(movimientoService.listar());
+    }
+
+    @GetMapping("/rango")
+    @Operation(summary = "Movimientos por rango de fechas",
+            description = "Incluye ambos días completos. Formato de fecha: yyyy-MM-dd")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Movimientos del rango (el más reciente primero)"),
+            @ApiResponse(responseCode = "400", description = "Fechas faltantes, mal escritas o invertidas")
+    })
+    public ResponseEntity<List<MovimientoResponseDto>> listarPorRango(
+            @Parameter(description = "Fecha inicial", example = "2026-12-01")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @Parameter(description = "Fecha final", example = "2026-12-31")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+        return ResponseEntity.ok(movimientoService.listarPorRango(desde, hasta));
     }
 
     @GetMapping("/{id}")
