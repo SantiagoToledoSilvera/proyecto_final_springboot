@@ -41,7 +41,6 @@ public class JwtFilter extends OncePerRequestFilter {
                 }
             } catch (JwtException | IllegalArgumentException e) {
                 SecurityContextHolder.clearContext();
-                System.out.println("JWT rechazado: " + e.getMessage());
             }
         }
         chain.doFilter(request, response);
